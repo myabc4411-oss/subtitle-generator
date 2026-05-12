@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3점슛 멀티 카운트 자막 생성기 (3줄 지원)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #1a1a1a; color: #f3f4f6; }
+    </style>
+</head>
+<body class="min-h-screen p-8 font-sans">
+    <div class="max-w-5xl mx-auto bg-gray-900 rounded-xl shadow-2xl overflow-hidden border border-gray-800">
+        <div class="p-6 border-b border-gray-800 bg-gray-800">
+            <h1 class="text-2xl font-bold text-white flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                세 숫자 동시 카운트 자막 생성기 (EDL 전용)
+            </h1>
+        </div>
+
+        <div class="p-6 space-y-6">
+            <!-- 1. 카운트 설정 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 숫자 1 설정 -->
+                <div class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+                    <h2 class="text-lg font-semibold text-blue-400 mb-4">숫자 1 {num} (예: 남은 슛)</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-1">시작 숫자</label>
+                            <input type="number" id="startNum1" value="100000" class="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2 focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-1">진행 방향</label>
+                            <select id="dir1" class="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2 focus:outline-none focus:border-blue-500">
+                                <option value="down">감소 (-1)</option>
+                                <option value="up">증가 (+1)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 숫자 2 설정 -->
+                <div class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+                    <h2 class="text-lg font-semibold text-green-400 mb-4">숫자 2 {num2} (예: 넣은 슛)</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-1">시작 숫자</label>
+                            <input type="number" id="startNum2" value="1" class="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2 focus:outline-none focus:border-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-1">진행 방향</label>
+                            <select id="dir2" class="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2 focus:outline-none focus:border-green-500">
+                                <option value="up">증가 (+1)</option>
+                                <option value="down">감소 (-1)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 숫자 3 설정 -->
+                <div class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+                    <h2 class="text-lg font-semibold text-purple-400 mb-4">숫자 3 {num3} (예: 카운트)</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-1">시작 숫자</label>
+                            <input type="number" id="startNum3" value="1" class="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2 focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-1">진행 방향</label>
+                            <select id="dir3" class="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2 focus:outline-none focus:border-purple-500">
+                                <option value="up">증가 (+1)</option>
+                                <option value="down">감소 (-1)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 출력 포맷 -->
+            <div class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+                <h2 class="text-lg font-semibold text-white mb-4">출력 포맷 (미리보기처럼 화면에 뜹니다)</h2>
+                <p class="text-xs text-gray-400 mb-2">{num}, {num2}, {num3} 변수를 마음대로 배치하세요. 엔터를 치면 그대로 줄바꿈이 적용됩니다.</p>
+                <textarea id="formatStr" rows="4" class="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2 focus:outline-none focus:border-blue-500 font-mono">현재 카운트: {num3}
+넣은 슛: {num2}개
+남은 슛: {num}개</textarea>
+            </div>
+
+            <!-- 타이밍 설정 (EDL) -->
+            <div class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+                <h2 class="text-lg font-semibold text-white mb-4">다빈치 리졸브 EDL 업로드</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-1">타임라인 프레임레이트(FPS)</label>
+                        <select id="fps" class="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2 focus:outline-none focus:border-blue-500">
+                            <option value="24">24 fps</option>
+                            <option value="25">25 fps</option>
+                            <option value="30">30 fps</option>
+                            <option value="60" selected>60 fps</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center mt-6">
+                        <input type="checkbox" id="resetTime" checked class="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded">
+                        <label for="resetTime" class="ml-2 text-sm font-medium text-gray-300">시작 시간을 00:00:00으로 초기화</label>
+                    </div>
+                </div>
+                <input type="file" id="edlFile" accept=".edl" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+            </div>
+
+            <!-- 액션 버튼 -->
+            <div class="pt-4">
+                <button onclick="generateSRT()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition-colors flex justify-center items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    세 줄 자막 SRT 파일 생성 및 다운로드
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 타임코드(HH:MM:SS:FF)를 초(Seconds)로 변환
+        function tcToSec(tc, fps) {
+            const parts = tc.split(':').map(Number);
+            if (parts.length < 4) return 0;
+            return (parts[0] * 3600) + (parts[1] * 60) + parts[2] + (parts[3] / fps);
+        }
+
+        // 초(Seconds)를 SRT 타임코드(HH:MM:SS,MMM)로 변환
+        function secToSrtTime(sec) {
+            const h = Math.floor(sec / 3600).toString().padStart(2, '0');
+            const m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+            const s = Math.floor(sec % 60).toString().padStart(2, '0');
+            const ms = Math.round((sec % 1) * 1000).toString().padStart(3, '0');
+            return `${h}:${m}:${s},${ms}`;
+        }
+
+        // 컴마 찍기
+        function formatNumberWithCommas(x) {
+            return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        async function generateSRT() {
+            const startNum1 = parseInt(document.getElementById('startNum1').value);
+            const dir1 = document.getElementById('dir1').value;
+            const startNum2 = parseInt(document.getElementById('startNum2').value);
+            const dir2 = document.getElementById('dir2').value;
+            const startNum3 = parseInt(document.getElementById('startNum3').value);
+            const dir3 = document.getElementById('dir3').value;
+            
+            const formatStr = document.getElementById('formatStr').value;
+            const fps = parseFloat(document.getElementById('fps').value);
+            const resetTime = document.getElementById('resetTime').checked;
+            const fileInput = document.getElementById('edlFile');
+
+            if (!fileInput.files.length) {
+                alert('다빈치 리졸브에서 뽑은 EDL 파일을 선택해주세요!');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const text = await file.text();
+            const lines = text.split('\n');
+            const clips = [];
+            const tcRegex = /(\d{2}:\d{2}:\d{2}:\d{2})/g;
+
+            for (let line of lines) {
+                const matches = line.match(tcRegex);
+                if (matches && matches.length >= 4) {
+                    clips.push({
+                        start: matches[matches.length - 2],
+                        end: matches[matches.length - 1]
+                    });
+                }
+            }
+
+            if (clips.length === 0) {
+                alert('EDL 파일에서 클립을 찾을 수 없습니다.');
+                return;
+            }
+
+            let timeOffset = 0;
+            if (resetTime) {
+                timeOffset = tcToSec(clips[0].start, fps);
+            }
+
+            let srtContent = "";
+            let currentNum1 = startNum1;
+            let currentNum2 = startNum2;
+            let currentNum3 = startNum3;
+
+            for (let i = 0; i < clips.length; i++) {
+                const startSec = tcToSec(clips[i].start, fps) - timeOffset;
+                const endSec = tcToSec(clips[i].end, fps) - timeOffset;
+
+                srtContent += `${i + 1}\n`;
+                srtContent += `${secToSrtTime(startSec)} --> ${secToSrtTime(endSec)}\n`;
+                
+                // 세 숫자 모두 치환
+                let finalText = formatStr.replace(/{num}/g, formatNumberWithCommas(currentNum1));
+                finalText = finalText.replace(/{num2}/g, formatNumberWithCommas(currentNum2));
+                finalText = finalText.replace(/{num3}/g, formatNumberWithCommas(currentNum3));
+                srtContent += `${finalText}\n\n`;
+
+                if (dir1 === 'up') currentNum1++; else currentNum1--;
+                if (dir2 === 'up') currentNum2++; else currentNum2--;
+                if (dir3 === 'up') currentNum3++; else currentNum3--;
+            }
+
+            // 파일 다운로드
+            const blob = new Blob([srtContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `countdown_triple.srt`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
